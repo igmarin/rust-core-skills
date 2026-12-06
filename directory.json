@@ -1,11 +1,11 @@
 {
   "name": "igmarin/rust-core-skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "depends_on": [
     "igmarin/agnostic-planning-skills"
   ],
-  "summary": "Rust skills for coding agents: project preflight with exact-version crate evidence, ownership and borrowing, type-driven design, and error handling. Installed through the rust and ruby-rails-rust profiles in agnostic-planning-skills.",
+  "summary": "Rust skills for coding agents: project preflight with exact-version crate evidence, ownership and borrowing, type-driven design, error handling, and async Rust on tokio. Installed through the rust and ruby-rails-rust profiles in agnostic-planning-skills.",
   "skills": {
     "rust-essentials": {
       "path": "skills/rust-essentials/SKILL.md"
@@ -18,12 +18,15 @@
     },
     "error-handling": {
       "path": "skills/error-handling/SKILL.md"
+    },
+    "async-tokio": {
+      "path": "skills/async-tokio/SKILL.md"
     }
   },
   "inventory": {
-    "atomic": 4,
+    "atomic": 5,
     "playbooks": 0,
     "orchestrators": 0,
-    "total": 4
+    "total": 5
   }
 }

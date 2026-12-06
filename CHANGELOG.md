@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Added `async-tokio`: no blocking on worker threads, owned spawned tasks, cancel-safe `select!`, bounded channels and timeouts, deliberate shutdown, paused-time tests.
+
 ## [1.0.0] - 2026-09-26
 
 - Breaking profile release: reduced the pack to four Rust cards and removed `load-context`, `tdd`, and `rust-skill-router`. See README.md for the migration map.

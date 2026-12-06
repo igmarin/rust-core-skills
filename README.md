@@ -58,10 +58,11 @@ Describe the task and the agent loads the skill that matches:
 | "Why does the borrow checker reject this loop? Fix it without cloning everything." | `ownership-borrowing` |
 | "Port numbers keep arriving as zero. Make that impossible." | `type-driven-design` |
 | "Replace these `unwrap()` calls in the config loader with proper errors." | `error-handling` |
+| "The worker hangs on shutdown and sometimes stalls under load. Fix it." | `async-tokio` |
 
 To force a specific skill, name it: "Use `type-driven-design` on `src/order.rs`."
 
-`rust-essentials` is the baseline the other three build on. They each add rules for one concern, and pair up when a change crosses two concerns (for example, an error type that encodes a domain invariant):
+`rust-essentials` is the baseline the other four build on. They each add rules for one concern, and pair up when a change crosses two concerns (for example, an error type that encodes a domain invariant):
 
 ```mermaid
 flowchart TD
@@ -69,9 +70,11 @@ flowchart TD
   own["<b>ownership-borrowing</b><br/>who owns or mutates a value"]
   types["<b>type-driven-design</b><br/>types for real invariants"]
   err["<b>error-handling</b><br/>failure contracts"]
+  async["<b>async-tokio</b><br/>tasks, blocking, cancellation"]
   base --> own
   base --> types
   base --> err
+  base --> async
 ```
 
 ### Dependency changes are treated as code that runs
@@ -98,6 +101,7 @@ It also updates one crate at a time with `cargo update -p <crate> --precise <ver
 | `ownership-borrowing` | Borrow when the callee only reads, take ownership when it keeps the value, `Arc` across threads and `Rc` within one, and no clones just to silence the borrow checker. |
 | `type-driven-design` | Newtypes, enums, `TryFrom`/`FromStr` parsing at the boundary, and typestate only where it prevents real mistakes. Leaves plain values plain. |
 | `error-handling` | `Result` and `?` for expected failures, panics only for broken internal invariants, and the crate's existing error type instead of a new dependency. |
+| `async-tokio` | Async Rust on tokio: no blocking calls on worker threads, every spawned task awaited or in a `JoinSet`, cancel-safe `select!` branches, bounded channels and timeouts, and deliberate shutdown. Tests use paused time instead of real sleeps. |
 
 The optional [FCIS notes](docs/fcis-rust.md) cover functional-core / imperative-shell design for people who want the background. No skill requires them.
 

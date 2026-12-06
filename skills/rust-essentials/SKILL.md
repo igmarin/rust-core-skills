@@ -34,4 +34,4 @@ In the target crate, run `cargo fmt --check`, `cargo check`, and focused tests. 
 
 ## Integration
 
-This is the baseline for `ownership-borrowing`, `type-driven-design`, and `error-handling`.
+This is the baseline for `ownership-borrowing`, `type-driven-design`, `error-handling`, and `async-tokio`.

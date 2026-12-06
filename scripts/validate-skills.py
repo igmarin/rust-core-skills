@@ -17,10 +17,11 @@ def frontmatter(text):
 
 
 def field(block, name):
-    folded = re.search(rf"^{name}:\s*>-?\s*\n((?:[ \t]+.*\n?)+)", block, re.M)
-    if folded:
-        return " ".join(line.strip() for line in folded.group(1).splitlines() if line.strip())
-    plain = re.search(rf"^{name}:\s*(.+)$", block, re.M)
+    block_scalar = re.search(rf"^{name}:[ \t]*([>|])[-+]?[ \t]*\n((?:[ \t]+.*\n?)+)", block, re.M)
+    if block_scalar:
+        lines = [line.strip() for line in block_scalar.group(2).splitlines() if line.strip()]
+        return (" " if block_scalar.group(1) == ">" else "\n").join(lines)
+    plain = re.search(rf"^{name}:[ \t]*(\S.*)$", block, re.M)
     return plain.group(1).strip().strip("\"'") if plain else None
 
 
@@ -33,6 +34,8 @@ def validate(root):
         registered[path.resolve()] = key
         if not path.is_file():
             errors.append(f"directory.json: {key} -> {entry['path']} does not exist")
+        elif not re.fullmatch(r"skills/[^/]+/SKILL\.md", entry["path"]):
+            errors.append(f"directory.json: {key} -> {entry['path']} must be skills/<name>/SKILL.md")
 
     for skill_file in sorted(root.glob("skills/*/SKILL.md")):
         folder = skill_file.parent.name

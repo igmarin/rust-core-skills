@@ -26,10 +26,22 @@ break_unregistered() { mkdir "$1/skills/extra"; printf -- '---\nname: extra\ndes
 break_unknown_group() {
   python3 -c "import json,sys;p=sys.argv[1]+'/skills.sh.json';d=json.load(open(p));d['groupings'][0]['skills'].append('ghost');json.dump(d,open(p,'w'))" "$1"
 }
+break_empty_description() {
+  python3 -c "import re,sys;p=sys.argv[1];s=open(p).read();s=re.sub(r'(?ms)^description:.*?(?=^\w)','description:\nlicense: MIT\n',s,count=1);open(p,'w').write(s)" "$1/skills/error-handling/SKILL.md"
+}
+break_long_literal() {
+  python3 -c "import re,sys;p=sys.argv[1];s=open(p).read();body='\n'.join('  '+'x'*80 for _ in range(14));s=re.sub(r'(?ms)^description:.*?(?=^\w)','description: |\n'+body+'\n',s,count=1);open(p,'w').write(s)" "$1/skills/error-handling/SKILL.md"
+}
+break_bad_path_shape() {
+  python3 -c "import json,sys;p=sys.argv[1]+'/directory.json';d=json.load(open(p));d['skills']['error-handling']['path']='skills.sh.json';json.dump(d,open(p,'w'))" "$1"
+}
 
 expect_failure missing_path "does not exist"
 expect_failure name_mismatch "must equal the folder name"
 expect_failure unregistered "not registered"
 expect_failure unknown_group "ghost is not in directory.json"
+expect_failure empty_description "missing description"
+expect_failure long_literal "description is"
+expect_failure bad_path_shape "must be skills/<name>/SKILL.md"
 
 echo "validate-skills: all checks passed"

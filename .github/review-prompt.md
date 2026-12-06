@@ -117,7 +117,7 @@ Canonical: `docs/fcis-rust.md`.
 - Added/renamed/removed skills must update `directory.json` `skills` and `inventory` counts
 - Every `directory.json` path **must exist on disk**. Flag extra registry rows
 - Every `skills/**/SKILL.md` **must** be a `directory.json` key. Flag unregistered files
-- `README.md` tables must name only `directory.json` keys; routing lives in `agnostic-planning-skills:work-router`
+- The `README.md` Skills table (current skills) must name only `directory.json` keys; profile and migration tables may name other packs and removed skills; routing lives in `agnostic-planning-skills:work-router`
 - Do not add a root `SKILL.md` (it makes `npx skills add` install one skill and skip `skills/`)
 - If `CHANGELOG.md` exists, skill additions and tooling changes must appear under `[Unreleased]` or a new version
 - Do not restate the FCIS ladder outside `docs/fcis-rust.md`

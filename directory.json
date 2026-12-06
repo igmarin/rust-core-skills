@@ -5,7 +5,7 @@
   "depends_on": [
     "igmarin/agnostic-planning-skills"
   ],
-  "summary": "4 registered skills for idiomatic Rust: fundamentals, ownership, type-driven design, and error handling. Complements agnostic-planning-skills, ruby-core-skills, rails-agent-skills, and elixir-phoenix-skills.",
+  "summary": "Rust skills for coding agents: project preflight with exact-version crate evidence, ownership and borrowing, type-driven design, and error handling. Installed through the rust and ruby-rails-rust profiles in agnostic-planning-skills.",
   "skills": {
     "rust-essentials": {
       "path": "skills/rust-essentials/SKILL.md"

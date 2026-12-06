@@ -17,11 +17,11 @@ This repository follows a Markdown + YAML frontmatter architecture for skills.
 
 Do not add a root `SKILL.md`. Layout is flat: `skills/<name>/SKILL.md`.
 
-## Local review with rs-guard
-
-PRs are reviewed by [rs-guard](https://github.com/nebulaideas/rs-guard) in CI. Locally (advisory):
+## Checks
 
 ```bash
-git add <files>
-bash hooks/pre-commit-rs-guard
+python3 scripts/validate-skills.py
+bash scripts/test-validate-skills.sh
 ```
+
+CI runs both on every pull request.

@@ -102,13 +102,11 @@ Canonical: `docs/fcis-rust.md`.
 
 ---
 
-## 6. Orchestrator
+## 6. Routing
 
 **Blocking:**
 
-- `rust-skill-router` must not implement application code
-- First line of the agent contract must be `Next skill: skills/<name>`
-- Planning/PRD/tickets must route out to `agnostic-planning-skills`, not be re-taught here
+- This pack has no router or orchestrator; routing lives in `agnostic-planning-skills:work-router`. Flag any skill that re-implements routing, planning, PRDs or tickets.
 
 ---
 
@@ -119,10 +117,9 @@ Canonical: `docs/fcis-rust.md`.
 - Added/renamed/removed skills must update `directory.json` `skills` and `inventory` counts
 - Every `directory.json` path **must exist on disk**. Flag extra registry rows
 - Every `skills/**/SKILL.md` **must** be a `directory.json` key. Flag unregistered files
-- `README.md` and `rust-skill-router` Route tables must name only `directory.json` keys (or an explicit stop to planning-skills)
+- `README.md` tables must name only `directory.json` keys; routing lives in `agnostic-planning-skills:work-router`
 - Do not add a root `SKILL.md` (it makes `npx skills add` install one skill and skip `skills/`)
-- `docs/topic-inventory.md` holds planned / old-rule IDs that are **not** loadable until they have a SKILL.md
-- If `CHANGELOG.md` exists, skill additions and rs-guard/tooling changes must appear under `[Unreleased]` or a new version
+- If `CHANGELOG.md` exists, skill additions and tooling changes must appear under `[Unreleased]` or a new version
 - Do not restate the FCIS ladder outside `docs/fcis-rust.md`
 
 **Suggestions:**
@@ -138,7 +135,6 @@ Canonical: `docs/fcis-rust.md`.
 
 - Shell scripts: `#!/usr/bin/env bash` or `#!/bin/bash` and `set -euo pipefail`
 - GitHub Actions third-party actions must be pinned to a commit SHA (tag in a comment is fine)
-- rs-guard version in `bin/rs-guard.manifest` must stay `v1.8.0` / crate `1.8.0` unless the PR is an intentional bump (then checksums, install script comments, and this prompt’s version line must move together)
 - Workflows must not print secrets
 
 ---

@@ -27,7 +27,7 @@ Every skill lives at `skills/<name>/SKILL.md` with YAML frontmatter. Do not nest
 - `license` must be `MIT`
 - `metadata.version` must be present (semver, e.g. `1.0.0`)
 - `metadata.user-invocable` must be `"true"` (string, not boolean)
-- `description` must contain `Trigger:` plus concrete keywords
+- `description` must be one "Use when ..." sentence of at most 300 characters with concrete keywords (crate APIs, tools, file names), not generic words
 - Playbooks must also have `metadata.entry_point`, `metadata.phases`, `metadata.hard_gates`, `metadata.dependencies`
 - Playbook `metadata.dependencies` must include `source: self` and a `skills:` list of names that exist in `directory.json`
 - Atomic and orchestrator skills must NOT have `entry_point`, `phases`, or `hard_gates`
@@ -82,11 +82,13 @@ Canonical: `docs/fcis-rust.md`.
 
 **Blocking:**
 
-- `## RULES` (or `## RULES — no exceptions`) with numbered rules
-- One ✅/❌ example pair (or a pitfalls table with that contrast)
+- Rules are numbered and grouped under headings that name their concern (for example `## Errors`); no fixed `## RULES` heading is required
 - `## Validation` with a runnable check (`cargo test`, `cargo clippy`, or an explicit output template)
-- `## Integration` naming predecessor/successor skills that exist in `directory.json` (or `None`)
 - Cross-skill names in the body must match `directory.json` keys
+
+**Suggestions:**
+
+- A ✅/❌ example pair or an `## Integration` section only when it adds something the rules do not already say
 
 ---
 

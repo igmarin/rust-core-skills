@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Docs: rewrote README.md, CONTRIBUTING.md and docs/skill-authoring.md with mermaid diagrams for skill loading and dependency checks; folded docs/architecture.md into CONTRIBUTING.md and removed docs/index.md.
+- Review prompt: adding a crate is no longer an approval gate. It needs a reason `std` or an existing dep does not cover and a reviewed `Cargo.lock` diff, matching docs/skill-authoring.md and `rust-essentials`.
 
 ## [2.0.0] - 2026-12-20
 

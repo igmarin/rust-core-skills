@@ -49,7 +49,8 @@ Canonical: `docs/skill-authoring.md`.
 - No personal paths: `/Users/`, `/home/<name>/`, `C:\`, vault/iCloud, `~/.cursor`, `~/.claude`, `~/.grok` as instructions
 - No secrets, tokens, or API keys in skills, docs, or examples
 - Paths in repository instructions, skills, and examples must be project-relative (`Cargo.toml`, `src/`, `tests/`, `skills/…/assets/…`). Cross-repository paths may target only the declared `agnostic-planning-skills` dependency for its profile manifest or validator, using the supported sibling-checkout layout.
-- Adding a crate, `rustup`, writes outside the current crate, push, or publish must be an **approval** gate
+- Push, publish, `rustup`, and writes outside the current crate must be an **approval** gate. Routine code and tests must not be gated (see the Approval gates section of `docs/skill-authoring.md`)
+- Adding a crate is not an approval gate. `rust-essentials` owns dependency safety: a reason `std` or an existing `Cargo.toml` dep does not cover, and a reviewed `Cargo.lock` diff before building. Flag a skill that gates adding a crate on approval or contradicts that rule; do not flag one that leaves it to `rust-essentials`
 - Example crate names must be generic (`app`, `lib`) — never `brigid`, `rs-guard`, `rs-nightshift`, `agent-mcp-runtime` as if they were the user’s crate
 - Example hosts must be `example.com` / `example.org` / `example.net` (or a subdomain)
 

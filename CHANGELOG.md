@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Docs: rewrote README.md, CONTRIBUTING.md and docs/skill-authoring.md with mermaid diagrams for skill loading and dependency checks; folded docs/architecture.md and docs/index.md into them.
+- Docs: rewrote README.md, CONTRIBUTING.md and docs/skill-authoring.md with mermaid diagrams for skill loading and dependency checks; folded docs/architecture.md into CONTRIBUTING.md and removed docs/index.md.
 
 ## [2.0.0] - 2026-12-20
 

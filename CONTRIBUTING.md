@@ -12,7 +12,7 @@ The profile installer copies the whole `skills/<name>/` folder for every skill t
 
 1. Create `skills/<name>/SKILL.md` following [docs/skill-authoring.md](docs/skill-authoring.md). The frontmatter `name` must equal the folder name. Do not add a root `SKILL.md`: `npx skills add` would install only that one file.
 2. Register the path in `directory.json` and update its `inventory` counts.
-3. Add the skill to a `skills.sh.json` group.
+3. Add the skill to a `skills.sh.json` group. `validate-profiles.py` fails when the grouped names differ from the `directory.json` keys.
 4. If a profile should install it, add it to the `rust` and `ruby-rails-rust` profiles in `agnostic-planning-skills/profiles.json` (a separate pull request in that repo).
 5. Add a line under `[Unreleased]` in `CHANGELOG.md` for any change users will notice.
 

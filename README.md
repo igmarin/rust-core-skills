@@ -16,7 +16,7 @@ The script clones this repo next to the planning repo and copies the profile int
 
 | Skill | What it does |
 |---|---|
-| `rust-essentials` | Baseline for every Rust change. Reads `Cargo.toml` (`edition`, `rust-version`), `Cargo.lock` and the toolchain file, and checks each crate API against the locked version. Vets dependency changes before building. Covers ownership (borrow to read, own to keep, no clones only to silence the borrow checker), types for real invariants (`TryFrom`/`FromStr` at the boundary), errors (`Result` and `?`, the crate's existing error type, no `unwrap` on input) and a `// SAFETY:` comment on every `unsafe` block. Ends with `cargo fmt --check`, `cargo check`, tests and `cargo clippy --all-targets -- -D warnings`. |
+| `rust-essentials` | Baseline for every Rust change. Reads `Cargo.toml` (`edition`, `rust-version`), `Cargo.lock` and the toolchain file, and checks each crate API against the locked version. Vets dependency changes before building. Covers ownership (borrow to read, own to keep, no clone only to read once), types for real invariants (`TryFrom`/`FromStr` at the boundary), errors (`Result` and `?`, the crate's existing error type, no `unwrap` on input) and a `// SAFETY:` comment on every `unsafe` block. Ends with `cargo fmt --check`, `cargo check`, tests and `cargo clippy --all-targets -- -D warnings`. |
 | `async-tokio` | Async code on tokio: no blocking calls on worker threads, every spawned task awaited or held in a `JoinSet`, cancel-safe `select!` branches, bounded channels, timeouts on network calls, and shutdown through a cancellation token or `watch` channel. Tests use `#[tokio::test(start_paused = true)]` instead of real sleeps. |
 
 ## How a skill gets loaded

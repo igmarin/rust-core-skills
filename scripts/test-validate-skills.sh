@@ -20,20 +20,20 @@ expect_failure() {
   grep -q "$pattern" <<<"$output" || { echo "FAIL: $label: expected '$pattern' in: $output"; exit 1; }
 }
 
-break_missing_path() { rm -r "$1/skills/error-handling"; }
-break_name_mismatch() { sed -i.bak 's/^name: error-handling$/name: errors/' "$1/skills/error-handling/SKILL.md"; }
+break_missing_path() { rm -r "$1/skills/async-tokio"; }
+break_name_mismatch() { sed -i.bak 's/^name: async-tokio$/name: errors/' "$1/skills/async-tokio/SKILL.md"; }
 break_unregistered() { mkdir "$1/skills/extra"; printf -- '---\nname: extra\ndescription: x\n---\n' > "$1/skills/extra/SKILL.md"; }
 break_unknown_group() {
   python3 -c "import json,sys;p=sys.argv[1]+'/skills.sh.json';d=json.load(open(p));d['groupings'][0]['skills'].append('ghost');json.dump(d,open(p,'w'))" "$1"
 }
 break_empty_description() {
-  python3 -c "import re,sys;p=sys.argv[1];s=open(p).read();s=re.sub(r'(?ms)^description:.*?(?=^\w)','description:\nlicense: MIT\n',s,count=1);open(p,'w').write(s)" "$1/skills/error-handling/SKILL.md"
+  python3 -c "import re,sys;p=sys.argv[1];s=open(p).read();s=re.sub(r'(?ms)^description:.*?(?=^\w)','description:\nlicense: MIT\n',s,count=1);open(p,'w').write(s)" "$1/skills/async-tokio/SKILL.md"
 }
 break_long_literal() {
-  python3 -c "import re,sys;p=sys.argv[1];s=open(p).read();body='\n'.join('  '+'x'*80 for _ in range(14));s=re.sub(r'(?ms)^description:.*?(?=^\w)','description: |\n'+body+'\n',s,count=1);open(p,'w').write(s)" "$1/skills/error-handling/SKILL.md"
+  python3 -c "import re,sys;p=sys.argv[1];s=open(p).read();body='\n'.join('  '+'x'*80 for _ in range(4));s=re.sub(r'(?ms)^description:.*?(?=^\w)','description: |\n'+body+'\n',s,count=1);open(p,'w').write(s)" "$1/skills/async-tokio/SKILL.md"
 }
 break_bad_path_shape() {
-  python3 -c "import json,sys;p=sys.argv[1]+'/directory.json';d=json.load(open(p));d['skills']['error-handling']['path']='skills.sh.json';json.dump(d,open(p,'w'))" "$1"
+  python3 -c "import json,sys;p=sys.argv[1]+'/directory.json';d=json.load(open(p));d['skills']['async-tokio']['path']='skills.sh.json';json.dump(d,open(p,'w'))" "$1"
 }
 
 expect_failure missing_path "does not exist"

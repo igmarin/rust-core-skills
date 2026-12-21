@@ -4,12 +4,9 @@
   "groupings": [
     {
       "title": "Rust",
-      "description": "Ownership, types, error handling, async on tokio, and verified crate APIs.",
+      "description": "Verified crate APIs, dependency safety, ownership, types, errors, and async on tokio.",
       "skills": [
         "rust-essentials",
-        "ownership-borrowing",
-        "type-driven-design",
-        "error-handling",
         "async-tokio"
       ]
     }

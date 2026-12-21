@@ -4,9 +4,9 @@ type: atomic
 tags: [atomic]
 license: MIT
 description: >-
-  Trigger: Rust async, tokio, .await, spawn, JoinSet, select!, channels,
-  timeouts, graceful shutdown, blocking in async. Use when writing or reviewing
-  async Rust on the tokio runtime.
+  Use when writing or reviewing async Rust on tokio: .await, spawn, JoinSet,
+  select!, channels, timeouts, graceful shutdown, or blocking calls inside async
+  code.
 metadata:
   version: 1.0.0
   user-invocable: "true"
@@ -34,4 +34,4 @@ Test async code with `#[tokio::test]`. For timeouts, retries and intervals use `
 
 ## Integration
 
-Start with `rust-essentials` to confirm the locked tokio version and features; pair with `ownership-borrowing` for `Send + 'static` errors from `tokio::spawn`, and `error-handling` for `JoinError` and timeout failures.
+Start with `rust-essentials` to confirm the locked tokio version and features.

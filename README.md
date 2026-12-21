@@ -1,23 +1,8 @@
 # Rust Core Skills
 
-Instructions that teach a coding agent (Claude Code, Codex, Cursor, Cline and others) how to change Rust code without guessing: check the crate's edition and locked dependency versions first, verify every API against that exact version, and keep ownership, types and errors simple until a real invariant needs more.
+Two Rust skills for coding agents (Claude Code, Codex, Cursor, Cline and others) that read `SKILL.md` files, for people who want the agent to check the crate's edition and locked dependency versions before it writes Rust.
 
-Each skill is a Markdown file. The agent reads a skill's short description and loads the full instructions only when your request matches, so you stop pasting the same guidance into every session.
-
-## How it fits with the other packs
-
-This pack holds the Rust language skills. The workflow skills (`intake`, `heads-down`, `ship-gate`) live in [agnostic-planning-skills](https://github.com/igmarin/agnostic-planning-skills); `heads-down` loads `rust-essentials` when the repo has a `Cargo.toml`. Two profiles install this pack:
-
-| Profile | Installs |
-|---|---|
-| `rust` | Planning foundation + these Rust skills |
-| `ruby-rails-rust` | Planning foundation + Ruby/Rails skills + these Rust skills |
-
-## Install
-
-### Option 1: the setup script (recommended)
-
-Clone the planning pack into the folder where you keep projects and run its setup script. It clones or updates the sibling repos next to it, then installs the profile into `~/.agents/skills`:
+Install them with the `rust` profile from [agnostic-planning-skills](https://github.com/igmarin/agnostic-planning-skills):
 
 ```sh
 git clone https://github.com/igmarin/agnostic-planning-skills.git
@@ -25,34 +10,35 @@ cd agnostic-planning-skills
 bash scripts/setup-profile.sh rust
 ```
 
-Run the same command to update. The script stops before changing anything if a sibling checkout has uncommitted work.
+The script clones this repo next to the planning repo and copies the profile into `~/.agents/skills`. Claude Code users, `npx skills` users and people who need Ruby/Rails as well (`ruby-rails-rust` profile) should follow the [planning repo's install section](https://github.com/igmarin/agnostic-planning-skills#install).
 
-> **Claude Code users:** the script writes to `~/.agents/skills`, but Claude Code reads `~/.claude/skills`. Link the skills from the same checkout:
->
-> ```sh
-> bash scripts/link-claude-skills.sh
-> ```
->
-> It replaces dangling links, but never overwrites your own copy of a skill or a working link to somewhere else; for those it tells you how to switch. Or use Option 2 with `-a claude-code`.
+## Skills
 
-### Option 2: `npx skills`, without cloning
+| Skill | What it does |
+|---|---|
+| `rust-essentials` | Baseline for every Rust change. Reads `Cargo.toml` (`edition`, `rust-version`), `Cargo.lock` and the toolchain file, and checks each crate API against the locked version. Vets dependency changes before building. Covers ownership (borrow to read, own to keep, no clones only to silence the borrow checker), types for real invariants (`TryFrom`/`FromStr` at the boundary), errors (`Result` and `?`, the crate's existing error type, no `unwrap` on input) and a `// SAFETY:` comment on every `unsafe` block. Ends with `cargo fmt --check`, `cargo check`, tests and `cargo clippy --all-targets -- -D warnings`. |
+| `async-tokio` | Async code on tokio: no blocking calls on worker threads, every spawned task awaited or held in a `JoinSet`, cancel-safe `select!` branches, bounded channels, timeouts on network calls, and shutdown through a cancellation token or `watch` channel. Tests use `#[tokio::test(start_paused = true)]` instead of real sleeps. |
 
-```sh
-npx skills add igmarin/agnostic-planning-skills -g --skill '*' -a claude-code codex -y
-npx skills add igmarin/rust-core-skills -g --skill '*' -a claude-code codex -y
+## How a skill gets loaded
+
+The agent reads each skill's one-line description and loads the full file only when the task matches. This pack has no router and no workflow of its own: the workflow (`intake`, `heads-down`, `ship-gate`) lives in [agnostic-planning-skills](https://github.com/igmarin/agnostic-planning-skills). `heads-down` loads `rust-essentials` when the diff touches a directory with a `Cargo.toml`. `async-tokio` loads when the task is async tokio code, either from its description or from the last line of `rust-essentials`.
+
+```mermaid
+flowchart TD
+  task["Rust task"] --> hd["heads-down: diff touches a Cargo.toml crate"]
+  task --> desc["Task matches a skill description"]
+  hd --> re["rust-essentials"]
+  desc --> re
+  desc --> at
+  re --> async{"Async code on tokio?"}
+  async -->|"yes"| at["async-tokio"]
+  async -->|"no"| done["rust-essentials Validation step"]
+  at --> done
 ```
 
-- `-a` takes the agents you use, separated by spaces. For the full list of IDs, run `npx skills list --agent x`: the error message lists every valid agent.
-- Replace `'*'` with a name, for example `--skill async-tokio`, to install a single skill.
-- `npx skills update -g` refreshes installed skills but never adds new ones. Run `add` again when a new skill ships.
+Example requests:
 
-More detail: [profile setup guide](https://github.com/igmarin/agnostic-planning-skills/blob/main/docs/profile-migration.md).
-
-## Using the skills
-
-Describe the task and the agent loads the skill that matches:
-
-| You ask | Skill that picks it up |
+| You ask | Skill |
 |---|---|
 | "Add retry support using the `reqwest` version we already have." | `rust-essentials` |
 | "Why does the borrow checker reject this loop? Fix it without cloning everything." | `rust-essentials` |
@@ -60,64 +46,48 @@ Describe the task and the agent loads the skill that matches:
 | "Replace these `unwrap()` calls in the config loader with proper errors." | `rust-essentials` |
 | "The worker hangs on shutdown and sometimes stalls under load. Fix it." | `async-tokio` |
 
-To force a specific skill, name it: "Use `async-tokio` on `src/worker.rs`."
+To force a skill, name it: "Use `async-tokio` on `src/worker.rs`."
 
-`rust-essentials` is the baseline for every Rust change: versions, dependencies, ownership, types and errors. `async-tokio` adds the rules for async code on tokio.
+## Dependency changes
 
-### Dependency changes are treated as code that runs
-
-`cargo check` and `cargo build` run every dependency's build script and proc-macros. In August 2026, three popular crates were [published with a typosquatted `proc-macro1` dependency](https://blog.rust-lang.org/2026/08/20/supply-chain-attack-on-arrayref/) whose build script fetched malware. So when a change touches dependencies, `rust-essentials` has the agent do this before building:
+`cargo check` and `cargo build` run every dependency's build script and proc-macros, so `rust-essentials` treats a dependency change as code about to run. In August 2026 the popular `arrayref` crate was republished with a dependency on the malicious `proc-macro1` crate, whose build script downloaded a payload; `internment` and `append-only-vec`, by the same author, were affected too ([Rust blog](https://blog.rust-lang.org/2026/08/20/supply-chain-attack-on-arrayref/)). When `Cargo.toml` or `Cargo.lock` changes, the skill has the agent do this before building:
 
 ```mermaid
 flowchart LR
-  change["Cargo.toml or<br/>Cargo.lock changes"] --> diff["Read the<br/>Cargo.lock diff"]
-  diff --> new{"New transitive crate,<br/>build.rs or proc-macro?"}
-  new -- yes --> check["Check the name for typosquats<br/>and why it appeared"]
-  new -- no --> audit
-  check --> audit["cargo audit /<br/>cargo deny, if set up"]
-  audit --> build["cargo check,<br/>tests, clippy"]
+  change["Cargo.toml or Cargo.lock changes"] --> diff["Read the Cargo.lock diff"]
+  diff --> new{"New transitive crate, build.rs or proc-macro?"}
+  new -->|"yes"| check["Check the name for typosquats and why it appeared"]
+  new -->|"no"| audit["cargo audit or cargo deny, if the project has them"]
+  check --> audit
+  audit --> build["cargo check, tests, clippy"]
 ```
 
-It also updates one crate at a time with `cargo update -p <crate> --precise <version>` instead of a blanket `cargo update`.
+It updates one crate at a time with `cargo update -p <crate> --precise <version>`, never a blanket `cargo update`.
 
-## Skills
+## Docs
 
-| Skill | What it does |
-|---|---|
-| `rust-essentials` | Reads `Cargo.toml` (edition, `rust-version`), `Cargo.lock` and the toolchain file, checks every API against the locked version, vets dependency changes, and runs `cargo fmt --check`, `cargo check`, tests and clippy. Requires a `// SAFETY:` comment on every `unsafe` block. Also covers ownership (borrow to read, own to keep, no clones just to silence the borrow checker), types only for real invariants (`TryFrom`/`FromStr` at the boundary), and errors (`Result` and `?`, the crate's existing error type, no `unwrap` on input). |
-| `async-tokio` | Async Rust on tokio: no blocking calls on worker threads, every spawned task awaited or in a `JoinSet`, cancel-safe `select!` branches, bounded channels and timeouts, and deliberate shutdown. Tests use paused time instead of real sleeps. |
-
-The optional [FCIS notes](docs/fcis-rust.md) cover functional-core / imperative-shell design for people who want the background. No skill requires them.
+- [docs/fcis-rust.md](docs/fcis-rust.md): optional notes on functional core, imperative shell in Rust. No skill requires them.
+- [docs/skill-authoring.md](docs/skill-authoring.md): rules for writing or changing a skill in this repo.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to add a skill and which checks to run.
 
 ## Repository layout
 
 ```text
 skills/<name>/SKILL.md   one skill
-directory.json           registry of every skill path (checked by the validator)
+directory.json           registry of skill paths, read by the validator and the profile installer
 skills.sh.json           display group used by installers
-scripts/                 validator and its self-check
-docs/                    pack boundaries, skill authoring, FCIS notes
+scripts/                 validator, its self-test, and the local ocr review script
+docs/                    FCIS notes and skill-authoring rules
 ```
-
-## Contributing
-
-Run the checks before opening a pull request. CI runs the same two commands:
-
-```sh
-python3 scripts/validate-skills.py      # registry paths, name == folder, descriptions, groups
-bash scripts/test-validate-skills.sh    # proves the validator catches each problem
-```
-
-- Add a skill as `skills/<name>/SKILL.md`, register it in `directory.json`, and add it to the `rust` profile in agnostic-planning-skills' `profiles.json` if it should be installed.
-- Don't write rules that force clones, boxes, newtypes or new dependencies everywhere. Each rule should say when it applies.
-- See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/skill-authoring.md](docs/skill-authoring.md).
 
 ## Migration
+
+Skills removed in earlier releases and what replaces them:
 
 | Old skill | Use |
 |---|---|
 | `ownership-borrowing`, `type-driven-design`, `error-handling` | `rust-essentials` (2.0.0) |
-| `load-context`, `tdd`, `rust-skill-router` | `agnostic-planning-skills:heads-down` runs the work loop; `rust-essentials` does the project preflight |
+| `load-context`, `tdd`, `rust-skill-router` | `heads-down` from agnostic-planning-skills runs the work loop; `rust-essentials` does the project checks (1.0.0) |
 
 ## License
 

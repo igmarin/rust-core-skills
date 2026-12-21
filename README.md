@@ -6,7 +6,7 @@ Each skill is a Markdown file. The agent reads a skill's short description and l
 
 ## How it fits with the other packs
 
-This pack holds the Rust language skills. Planning skills and `work-router`, which picks a skill when a request is vague, live in [agnostic-planning-skills](https://github.com/igmarin/agnostic-planning-skills). Two profiles install this pack:
+This pack holds the Rust language skills. The workflow skills (`intake`, `heads-down`, `ship-gate`) live in [agnostic-planning-skills](https://github.com/igmarin/agnostic-planning-skills); `heads-down` loads `rust-essentials` when the repo has a `Cargo.toml`. Two profiles install this pack:
 
 | Profile | Installs |
 |---|---|
@@ -43,7 +43,7 @@ npx skills add igmarin/rust-core-skills -g --skill '*' -a claude-code codex -y
 ```
 
 - `-a` takes the agents you use, separated by spaces. For the full list of IDs, run `npx skills list --agent x`: the error message lists every valid agent.
-- Replace `'*'` with a name, for example `--skill error-handling`, to install a single skill.
+- Replace `'*'` with a name, for example `--skill async-tokio`, to install a single skill.
 - `npx skills update -g` refreshes installed skills but never adds new ones. Run `add` again when a new skill ships.
 
 More detail: [profile setup guide](https://github.com/igmarin/agnostic-planning-skills/blob/main/docs/profile-migration.md).
@@ -55,27 +55,14 @@ Describe the task and the agent loads the skill that matches:
 | You ask | Skill that picks it up |
 |---|---|
 | "Add retry support using the `reqwest` version we already have." | `rust-essentials` |
-| "Why does the borrow checker reject this loop? Fix it without cloning everything." | `ownership-borrowing` |
-| "Port numbers keep arriving as zero. Make that impossible." | `type-driven-design` |
-| "Replace these `unwrap()` calls in the config loader with proper errors." | `error-handling` |
+| "Why does the borrow checker reject this loop? Fix it without cloning everything." | `rust-essentials` |
+| "Port numbers keep arriving as zero. Make that impossible." | `rust-essentials` |
+| "Replace these `unwrap()` calls in the config loader with proper errors." | `rust-essentials` |
 | "The worker hangs on shutdown and sometimes stalls under load. Fix it." | `async-tokio` |
 
-To force a specific skill, name it: "Use `type-driven-design` on `src/order.rs`."
+To force a specific skill, name it: "Use `async-tokio` on `src/worker.rs`."
 
-`rust-essentials` is the baseline the other four build on. They each add rules for one concern, and pair up when a change crosses two concerns (for example, an error type that encodes a domain invariant):
-
-```mermaid
-flowchart TD
-  base["<b>rust-essentials</b><br/>edition, Cargo.lock, exact-version APIs,<br/>dependency safety, verification"]
-  own["<b>ownership-borrowing</b><br/>who owns or mutates a value"]
-  types["<b>type-driven-design</b><br/>types for real invariants"]
-  err["<b>error-handling</b><br/>failure contracts"]
-  async["<b>async-tokio</b><br/>tasks, blocking, cancellation"]
-  base --> own
-  base --> types
-  base --> err
-  base --> async
-```
+`rust-essentials` is the baseline for every Rust change: versions, dependencies, ownership, types and errors. `async-tokio` adds the rules for async code on tokio.
 
 ### Dependency changes are treated as code that runs
 
@@ -97,10 +84,7 @@ It also updates one crate at a time with `cargo update -p <crate> --precise <ver
 
 | Skill | What it does |
 |---|---|
-| `rust-essentials` | Reads `Cargo.toml` (edition, `rust-version`), `Cargo.lock` and the toolchain file, checks every API against the locked version, vets dependency changes, and runs `cargo fmt --check`, `cargo check`, tests and clippy. Requires a `// SAFETY:` comment on every `unsafe` block. |
-| `ownership-borrowing` | Borrow when the callee only reads, take ownership when it keeps the value, `Arc` across threads and `Rc` within one, and no clones just to silence the borrow checker. |
-| `type-driven-design` | Newtypes, enums, `TryFrom`/`FromStr` parsing at the boundary, and typestate only where it prevents real mistakes. Leaves plain values plain. |
-| `error-handling` | `Result` and `?` for expected failures, panics only for broken internal invariants, and the crate's existing error type instead of a new dependency. |
+| `rust-essentials` | Reads `Cargo.toml` (edition, `rust-version`), `Cargo.lock` and the toolchain file, checks every API against the locked version, vets dependency changes, and runs `cargo fmt --check`, `cargo check`, tests and clippy. Requires a `// SAFETY:` comment on every `unsafe` block. Also covers ownership (borrow to read, own to keep, no clones just to silence the borrow checker), types only for real invariants (`TryFrom`/`FromStr` at the boundary), and errors (`Result` and `?`, the crate's existing error type, no `unwrap` on input). |
 | `async-tokio` | Async Rust on tokio: no blocking calls on worker threads, every spawned task awaited or in a `JoinSet`, cancel-safe `select!` branches, bounded channels and timeouts, and deliberate shutdown. Tests use paused time instead of real sleeps. |
 
 The optional [FCIS notes](docs/fcis-rust.md) cover functional-core / imperative-shell design for people who want the background. No skill requires them.
@@ -132,7 +116,8 @@ bash scripts/test-validate-skills.sh    # proves the validator catches each prob
 
 | Old skill | Use |
 |---|---|
-| `load-context`, `tdd`, `rust-skill-router` | `agnostic-planning-skills:work-router` selects one Rust skill; `rust-essentials` does the project preflight |
+| `ownership-borrowing`, `type-driven-design`, `error-handling` | `rust-essentials` (2.0.0) |
+| `load-context`, `tdd`, `rust-skill-router` | `agnostic-planning-skills:heads-down` runs the work loop; `rust-essentials` does the project preflight |
 
 ## License
 

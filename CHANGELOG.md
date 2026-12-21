@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-20
+
+- Breaking: folded `ownership-borrowing`, `type-driven-design`, and `error-handling` into `rust-essentials` and removed them. The pack now has two skills: `rust-essentials` and `async-tokio`. See README.md for the migration map.
+- Skill descriptions are one "Use when ..." sentence; `validate-skills.py` now caps descriptions at 300 characters.
+- README and review prompt point to the agnostic workflow skills (`intake`, `heads-down`, `ship-gate`) instead of the removed `work-router`.
 - Added `async-tokio`: no blocking on worker threads, owned spawned tasks, cancel-safe `select!`, bounded channels and timeouts, deliberate shutdown, paused-time tests.
 
 ## [1.0.0] - 2026-09-26

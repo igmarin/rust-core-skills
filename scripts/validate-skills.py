@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-DESCRIPTION_LIMIT = 1024
+DESCRIPTION_LIMIT = 300
 
 
 def frontmatter(text):

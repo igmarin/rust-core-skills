@@ -1,8 +1,8 @@
 # FCIS notes for Rust
 
-Optional learning material. `rust-essentials` contains the runtime guardrails and does not require loading this document.
+Optional background on functional core, imperative shell (FCIS) in Rust, for people writing or reviewing skills in this repo. `rust-essentials` holds the rules agents follow and never loads this file.
 
-Pragmatic functional programming. Not Haskell-in-Rust.
+Pragmatic functional programming, not Haskell in Rust. Before writing code, take the first step on this ladder that works:
 
 ```text
 skip it → reuse in-crate → std → existing Cargo.toml dep → one line → minimum that works
@@ -25,14 +25,14 @@ Never skip: parse at the trust boundary, `Result` for recoverable failure, `// S
 Pure functions for rules and transforms. IO, clocks, process, network only at the edge.
 
 ```rust
-// ❌ mixed
+// Before: the rule and the IO are mixed
 fn checkout(id: OrderId, db: &Db) -> Result<Charge, Error> {
     let order = db.load(id)?;
     let total = order.lines.iter().map(|l| l.amount).sum();
     db.charge(id, total)
 }
 
-// ✅
+// After: a pure rule, called from the IO shell
 fn total(lines: &[Line]) -> Money {
     lines.iter().map(|l| l.amount).sum()
 }

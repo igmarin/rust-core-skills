@@ -52,6 +52,6 @@ The crate's own config and conventions beat this card.
 
 ## Validation
 
-In the target crate run `cargo fmt --check`, `cargo check`, and focused tests. For a behavior change, add a regression test, including expected error variants and rejected inputs. Run `cargo clippy --all-targets -- -D warnings` and `cargo test` when supported. `cargo test --all-targets` skips doc tests, so run `cargo test --doc` when a doc example changed.
+In the target crate run `cargo fmt --check`, `cargo check`, and focused tests. For a behavior change, add a regression test, including expected error variants and rejected inputs. Run `cargo clippy --all-targets -- -D warnings` and `cargo test` when supported. `cargo test --all-targets` skips doc tests, so run `cargo test --doc` when a doc example changed in a crate with a library target. In a binary-only crate that command fails and `cargo test` never runs doc examples, so cover the example's behavior with a `#[test]`.
 
 For async code on tokio, also load `async-tokio`.

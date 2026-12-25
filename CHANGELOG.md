@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `rust-essentials` 2.1.0: added a Tests section covering test layout, exact error assertions, when `rstest`, `proptest`, `mockall` or `criterion` earns its place, and `cargo llvm-cov` for finding untested branches rather than a coverage target.
 - Docs: rewrote README.md, CONTRIBUTING.md and docs/skill-authoring.md with mermaid diagrams for skill loading and dependency checks; folded docs/architecture.md into CONTRIBUTING.md and removed docs/index.md.
 - Review prompt: adding a crate is no longer an approval gate. It needs a reason `std` or an existing dep does not cover and a reviewed `Cargo.lock` diff, matching docs/skill-authoring.md and `rust-essentials`.
 

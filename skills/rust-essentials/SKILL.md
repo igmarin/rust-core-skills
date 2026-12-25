@@ -5,10 +5,10 @@ tags: [atomic]
 license: MIT
 description: >-
   Use when writing, changing or reviewing Rust code: crate APIs, Cargo.lock and
-  dependency versions, ownership and borrowing, type design for invariants, and
-  error handling with Result.
+  dependency versions, ownership and borrowing, type design for invariants,
+  error handling with Result, and tests.
 metadata:
-  version: 2.0.0
+  version: 2.1.0
   user-invocable: "true"
 ---
 
@@ -39,8 +39,19 @@ The crate's own config and conventions beat this card.
 1. Keep the crate's error contract. Use `Result` and `?` for expected failures and panic only for broken internal invariants. Add context at a boundary when it helps diagnosis.
 2. Do not `unwrap` user input, I/O, network, or parse results. Do not add an error crate to wrap one failure. Keep error messages useful without leaking secrets or sensitive input.
 
+## Tests
+
+1. Put unit tests in a `#[cfg(test)]` module next to the code and public-API tests in `tests/`. Share integration helpers through `tests/common/mod.rs`; a `tests/common.rs` file would build as its own test binary.
+2. Assert the exact value or error variant (`assert!(matches!(result, Err(ParseError::Empty)))`), not only `is_err()`. Use `#[should_panic(expected = "...")]` only when the panic is the contract.
+3. Use the test crates the project already has. When it has none for the need, plain `#[test]` functions are the default; adding a dev-dependency follows the dependency rule above.
+   - `rstest`: the same assertion over several inputs, one named `#[case]` each.
+   - `proptest`: a rule that holds for every input, such as a parse and format round trip or "never panics on any `&str`". Commit the `proptest-regressions` files it writes.
+   - `mockall`: a trait whose real implementation is slow, external or nondeterministic. Prefer the real type or a small hand-written fake otherwise.
+   - `criterion`: a claim about speed. Compare against a baseline run on the same machine.
+4. When `cargo llvm-cov` is installed, use it to find untested branches in the code you changed. Do not add tests only to reach a percentage.
+
 ## Validation
 
-In the target crate run `cargo fmt --check`, `cargo check`, and focused tests. For a behavior change, add a regression test, including expected error variants and rejected inputs. Run `cargo clippy --all-targets -- -D warnings` and `cargo test` when supported.
+In the target crate run `cargo fmt --check`, `cargo check`, and focused tests. For a behavior change, add a regression test, including expected error variants and rejected inputs. Run `cargo clippy --all-targets -- -D warnings` and `cargo test` when supported. `cargo test --all-targets` skips doc tests, so run `cargo test --doc` when a doc example changed in a crate with a library target. In a binary-only crate that command fails and `cargo test` never runs doc examples, so cover the example's behavior with a `#[test]`.
 
 For async code on tokio, also load `async-tokio`.
